@@ -2,11 +2,11 @@ package com.nexaclinica.api.service;
 
 import com.nexaclinica.api.entity.Agendamento;
 import com.nexaclinica.api.entity.enums.StatusAgendamento;
+import com.nexaclinica.api.exception.RecursoNaoEncontradoException;
+import com.nexaclinica.api.exception.RegraNegocioException;
 import com.nexaclinica.api.repository.AgendamentoRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -27,7 +27,7 @@ public class AgendamentoService {
 
     public Agendamento buscarPorId(Long id) {
         return agendamentoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agendamento não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento não encontrado: id " + id));
     }
 
     public List<Agendamento> buscarPorData(LocalDate data) {
@@ -47,12 +47,10 @@ public class AgendamentoService {
         if (agendamento.getId() == null && agendamento.getData() != null && agendamento.getHora() != null) {
             LocalDate hoje = LocalDate.now();
             if (agendamento.getData().isBefore(hoje)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Não é possível criar agendamento em datas que já passaram.");
+                throw new RegraNegocioException("Não é possível criar agendamento em datas que já passaram.");
             }
             if (agendamento.getData().isEqual(hoje) && agendamento.getHora().isBefore(java.time.LocalTime.now())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Não é possível criar agendamento em horário que já passou hoje.");
+                throw new RegraNegocioException("Não é possível criar agendamento em horário que já passou hoje.");
             }
         }
         return agendamentoRepository.save(agendamento);

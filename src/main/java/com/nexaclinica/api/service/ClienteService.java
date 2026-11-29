@@ -2,14 +2,13 @@ package com.nexaclinica.api.service;
 
 import com.nexaclinica.api.entity.Cliente;
 import com.nexaclinica.api.entity.enums.TipoCliente;
+import com.nexaclinica.api.exception.RecursoNaoEncontradoException;
 import com.nexaclinica.api.repository.AgendamentoRepository;
 import com.nexaclinica.api.repository.ClienteRepository;
 import com.nexaclinica.api.repository.HistoricoClienteRepository;
 import com.nexaclinica.api.repository.ReceitaRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -41,7 +40,7 @@ public class ClienteService {
 
     public Cliente buscarPorId(Long id) {
         return clienteRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado: id " + id));
     }
 
     public List<Cliente> buscarPorTipo(TipoCliente tipo) {

@@ -5,13 +5,12 @@ import com.nexaclinica.api.dto.HistoricoClienteRequest;
 import com.nexaclinica.api.entity.Cliente;
 import com.nexaclinica.api.entity.HistoricoCliente;
 import com.nexaclinica.api.entity.Procedimento;
+import com.nexaclinica.api.exception.RecursoNaoEncontradoException;
 import com.nexaclinica.api.repository.ClienteRepository;
 import com.nexaclinica.api.repository.HistoricoClienteRepository;
 import com.nexaclinica.api.repository.ProcedimentoRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -67,17 +66,17 @@ public class HistoricoClienteService {
     public HistoricoClienteDTO buscarPorId(Long id) {
         return historicoRepository.findById(id)
                 .map(this::toDTO)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Histórico não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Histórico não encontrado: id " + id));
     }
 
     // ---- Mutações ----
 
     public HistoricoClienteDTO registrar(HistoricoClienteRequest request) {
         Cliente cliente = clienteRepository.findById(request.clienteId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado: id " + request.clienteId()));
 
         Procedimento procedimento = procedimentoRepository.findById(request.procedimentoId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Procedimento não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Procedimento não encontrado: id " + request.procedimentoId()));
 
         HistoricoCliente historico = HistoricoCliente.builder()
                 .data(request.data())
@@ -96,13 +95,13 @@ public class HistoricoClienteService {
 
     public HistoricoClienteDTO atualizar(Long id, HistoricoClienteRequest request) {
         HistoricoCliente existente = historicoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Histórico não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Histórico não encontrado: id " + id));
 
         Cliente cliente = clienteRepository.findById(request.clienteId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado"));
 
         Procedimento procedimento = procedimentoRepository.findById(request.procedimentoId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Procedimento não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Procedimento não encontrado"));
 
         existente.setData(request.data());
         existente.setValor(request.valor());
@@ -115,7 +114,7 @@ public class HistoricoClienteService {
 
     public void deletar(Long id) {
         if (!historicoRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Histórico não encontrado");
+            throw new RecursoNaoEncontradoException("Histórico não encontrado");
         }
         historicoRepository.deleteById(id);
     }

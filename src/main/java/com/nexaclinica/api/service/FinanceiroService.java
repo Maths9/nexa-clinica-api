@@ -3,12 +3,11 @@ package com.nexaclinica.api.service;
 import com.nexaclinica.api.entity.Despesa;
 import com.nexaclinica.api.entity.Receita;
 import com.nexaclinica.api.entity.enums.StatusFinanceiro;
+import com.nexaclinica.api.exception.RecursoNaoEncontradoException;
 import com.nexaclinica.api.repository.DespesaRepository;
 import com.nexaclinica.api.repository.ReceitaRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -55,7 +54,7 @@ public class FinanceiroService {
 
     public Receita marcarComoPago(Long receitaId) {
         Receita receita = receitaRepository.findById(receitaId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Receita não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Receita não encontrada: id " + receitaId));
         receita.setStatus(StatusFinanceiro.PAGO);
         return receitaRepository.save(receita);
     }

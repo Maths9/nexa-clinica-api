@@ -2,10 +2,12 @@ server:
   port: 8080
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:postgresql://localhost:5432/nexa_clinica
-    username: postgres
-    password: maths
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nexa_clinica}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:maths}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -24,6 +26,13 @@ spring:
     serialization:
       fail-on-empty-beans: false
       write-dates-as-timestamps: false
+
+api:
+  security:
+    token:
+      secret: ${JWT_SECRET:nexa-clinica-segredo-super-secreto-para-desenvolvimento-2026}
+  cors:
+    origem: ${CORS_ORIGEM:http://localhost:5173}
 
 springdoc:
   swagger-ui:

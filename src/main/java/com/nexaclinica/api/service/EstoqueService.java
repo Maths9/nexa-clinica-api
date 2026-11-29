@@ -3,13 +3,13 @@ package com.nexaclinica.api.service;
 import com.nexaclinica.api.entity.MovimentacaoEstoque;
 import com.nexaclinica.api.entity.Produto;
 import com.nexaclinica.api.entity.enums.TipoMovimentacao;
+import com.nexaclinica.api.exception.RecursoNaoEncontradoException;
+import com.nexaclinica.api.exception.RegraNegocioException;
 import com.nexaclinica.api.repository.MovimentacaoEstoqueRepository;
 import com.nexaclinica.api.repository.ProdutoRepository;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,7 +33,7 @@ public class EstoqueService {
 
     public Produto buscarProdutoPorId(Long id) {
         return produtoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado: id " + id));
     }
 
     public List<Produto> produtosEstoqueBaixo() {
@@ -65,8 +65,7 @@ public class EstoqueService {
         } else {
             int novaQtd = produto.getQuantidade() - quantidade;
             if (novaQtd < 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Quantidade em estoque insuficiente para realizar a saída");
+                throw new RegraNegocioException("Quantidade em estoque insuficiente para realizar a saída");
             }
             produto.setQuantidade(novaQtd);
         }
